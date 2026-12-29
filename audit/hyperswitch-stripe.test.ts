@@ -230,7 +230,7 @@ test(
           originalReference: "hs-orig-refund-retry-001",
           currency: "USD",
           amountMinor: "2500",
-          outcome: Outcome.AtMostOneEffect,
+          outcome: Outcome.ExactlyOneEffect,
         });
 
         const { apiKey, connectorId } = await mintMerchantSession(app, "refund_retry");
@@ -302,7 +302,7 @@ test(
           originalReference: "hs-orig-refund-race-001",
           currency: "USD",
           amountMinor: "3500",
-          outcome: Outcome.AtMostOneEffect,
+          outcome: Outcome.ExactlyOneEffect,
         });
 
         const { apiKey, connectorId } = await mintMerchantSession(app, "refund_race");
