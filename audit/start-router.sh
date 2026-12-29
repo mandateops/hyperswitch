@@ -36,7 +36,7 @@ if [ -n "${STRIPE_SECRET_KEY:-}" ]; then
     -H "Content-Type: application/json" \
     -H "api-key: $API_KEY" \
     -d "{\"connector_type\":\"payment_processor\",\"connector_name\":\"stripe\",\"profile_id\":\"$PROF_ID\",\"connector_account_details\":{\"auth_type\":\"HeaderKey\",\"api_key\":\"$STRIPE_SECRET_KEY\"},\"test_mode\":true,\"disabled\":false,\"payment_methods_enabled\":[{\"payment_method\":\"card\",\"payment_method_types\":[{\"payment_method_type\":\"credit\",\"card_networks\":[\"Visa\",\"Mastercard\"]},{\"payment_method_type\":\"debit\",\"card_networks\":[\"Visa\",\"Mastercard\"]}]}]}" >/dev/null
-  touch /tmp/hyperswitch-ready
 fi
+touch /tmp/hyperswitch-ready
 
 wait "$ROUTER_PID"
