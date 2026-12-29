@@ -1,0 +1,60 @@
+networks:
+  default: {}
+
+services:
+  pg:
+    build:
+      context: .
+      dockerfile: audit/db/Dockerfile.postgres
+    environment:
+      POSTGRES_USER: db_user
+      POSTGRES_PASSWORD: db_pass
+      POSTGRES_DB: hyperswitch_db
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=db_pass psql -h 127.0.0.1 -U db_user -d hyperswitch_db -tAc \"SELECT 1 FROM configs WHERE key = 'payment_callback'\" | grep -qx 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+    networks: [default]
+
+  redis-standalone:
+    image: redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    networks: [default]
+
+  superposition:
+    build:
+      context: .
+      dockerfile: audit/Dockerfile.superposition
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8080/config\")'"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    networks: [default]
+
+  hyperswitch-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.audit
+    depends_on:
+      pg:
+        condition: service_healthy
+      redis-standalone:
+        condition: service_healthy
+      superposition:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/hyperswitch-ready && curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 10s
+    networks: [default]

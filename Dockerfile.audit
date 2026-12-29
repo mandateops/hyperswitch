@@ -1,0 +1,8 @@
+FROM docker.io/juspaydotin/hyperswitch-router@sha256:166b6fcc332cba1716a883ed2928bf0d08debdb091c6951fa6096e448bd5b8e0
+COPY config /local/config
+COPY config/superposition_seed.toml /local/bin/config/superposition_seed.toml
+COPY audit/docker_compose.audit.toml /local/config/docker_compose.audit.toml
+COPY --chmod=755 audit/start-router.sh /local/bin/start-router.sh
+WORKDIR /local/bin
+EXPOSE 8080
+CMD ["/local/bin/start-router.sh"]
